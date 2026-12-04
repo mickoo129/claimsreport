@@ -5,10 +5,10 @@
   const YEARS = D.meta.years;
   const LATEST = D.meta.latest;
   const CATS = [
-    { key: "hospital", name: "住院", long: "醫療／住院", color: "#3072D4", soft: "#A8C4ED", anchor: "#medical", n: 1, e: "🏥" },
-    { key: "death", name: "身故", long: "人壽／身故", color: "#D86F35", soft: "#EFC3AA", anchor: "#life", n: 2, e: "👨‍👩‍👧" },
-    { key: "critical", name: "危疾", long: "危疾", color: "#953CB3", soft: "#D2ADDF", anchor: "#critical", n: 3, e: "🩺" },
-    { key: "accident", name: "意外", long: "意外", color: "#158E92", soft: "#9DD0D1", anchor: "#accident", n: 4, e: "🦺" }
+    { key: "hospital", name: "住院", long: "醫療／住院", color: "#3072D4", soft: "#A8C4ED", anchor: "#medical", n: 1, e: "<i class=mk-ic-first-aid-kit aria-hidden=true></i>" },
+    { key: "death", name: "身故", long: "人壽／身故", color: "#D86F35", soft: "#EFC3AA", anchor: "#life", n: 2, e: "<i class=mk-ic-users-group aria-hidden=true></i>" },
+    { key: "critical", name: "危疾", long: "危疾", color: "#953CB3", soft: "#D2ADDF", anchor: "#critical", n: 3, e: "<i class=mk-ic-heartbeat aria-hidden=true></i>" },
+    { key: "accident", name: "意外", long: "意外", color: "#158E92", soft: "#9DD0D1", anchor: "#accident", n: 4, e: "<i class=mk-ic-bandage aria-hidden=true></i>" }
   ];
   const CAT = Object.fromEntries(CATS.map((c) => [c.key, c]));
   const C = { male: "#3072D4", female: "#CD486B", grid: "#EEF3F1", ink2: "#3C4A49", muted: "#5B6B6A", old: "#c4c0b6", accent: "#00753E", have: "#6F7377", cancer: "#CD486B" };
@@ -699,7 +699,7 @@
     else medVerdict = `<p class="verdict bad">年限額低於一次複雜大手術<span class="nw">（${fmt.wan(complexTop)}）</span></p>`;
     $("checkResults").innerHTML = `
       <div class="ck" style="--c:${CAT.death.color}">
-        <h4>👨‍👩‍👧 人壽 ${rate(lifeHave, lifeNeed)}</h4><p class="sub">家庭開支 × ${yrs} 年 ＋ 債務</p>
+        <h4><i class=mk-ic-users-group aria-hidden=true></i>人壽 ${rate(lifeHave, lifeNeed)}</h4><p class="sub">家庭開支 × ${yrs} 年 ＋ 債務</p>
         ${ckRow("你現有（保額＋儲蓄）", lifeHave, lMax, C.have)}
         ${ckRow("估計需要", lifeNeed, lMax, CAT.death.color)}
         ${ckRow(`${LATEST} 平均身故賠償`, ld.avg, lMax, C.old)}
@@ -707,7 +707,7 @@
         <p class="hint">${LATEST} 年身故平均只賠 ${fmt.wan(ld.avg)}，但有 ${fmt.p(pct(ld.bands[4], ld.n), 0)} 個案超過 $100 萬。</p>
       </div>
       <div class="ck" style="--c:${CAT.critical.color}">
-        <h4>🩺 危疾 ${rate(ci, ciLow)}</h4><p class="sub">年收入 3–5 倍（停工＋治療）</p>
+        <h4><i class=mk-ic-heartbeat aria-hidden=true></i>危疾 ${rate(ci, ciLow)}</h4><p class="sub">年收入 3–5 倍（停工＋治療）</p>
         ${ckRow("你現有危疾保額", ci, cMax, C.have)}
         ${ckRow("建議下限（3 倍）", ciLow, cMax, CAT.critical.color)}
         ${ckRow("建議上限（5 倍）", ciHigh, cMax, CAT.critical.color)}
@@ -717,7 +717,7 @@
         <p class="hint">癌症有機會復發（乳癌約 30%），請檢查保單有沒有多次賠償。</p>
       </div>
       <div class="ck" style="--c:${CAT.hospital.color}">
-        <h4>🏥 醫療 ${medType === "none" ? '<span class="mk-rate r0">沒有保障</span>' : medType === "full" || med >= drug ? '<span class="mk-rate r3">相對安全</span>' : med >= complexTop ? '<span class="mk-rate r2">中等</span>' : '<span class="mk-rate r1">非常低</span>'}</h4><p class="sub">對照大型手術和標靶藥開支</p>
+        <h4><i class=mk-ic-first-aid-kit aria-hidden=true></i>醫療 ${medType === "none" ? '<span class="mk-rate r0">沒有保障</span>' : medType === "full" || med >= drug ? '<span class="mk-rate r3">相對安全</span>' : med >= complexTop ? '<span class="mk-rate r2">中等</span>' : '<span class="mk-rate r1">非常低</span>'}</h4><p class="sub">對照大型手術和標靶藥開支</p>
         ${medType === "limit" ? ckRow("你的每年限額", med, mMax, C.have) : medType === "none" ? ckRow("你的醫療保障", 0, mMax, C.have) : ""}
         ${ckRow("肝葉切除（最高 Level 3）", complexTop, mMax, CAT.hospital.color)}
         ${ckRow("肝癌標靶藥一年", drug, mMax, C.cancer)}
