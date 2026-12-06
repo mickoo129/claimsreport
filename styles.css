@@ -648,4 +648,4 @@ tr.mk-row [class^="mk-ic-"],.mk-kpi-t [class^="mk-ic-"]{color:var(--c-ink,var(--
 
 /* 頁尾（按標準次序：免責 → 資料來源 → 電子名片 → 工具箱 → 版權） */
 .foot-disclaimer p { margin-top: 6px; }
-.footer .mk-ecard { margin-top: 22px; max-width: 640px; }
+.footer .mk-ecard { margin-top: 22px; }
