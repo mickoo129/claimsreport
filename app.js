@@ -679,7 +679,7 @@
   /* 重點表達（MKPA 標準）：評級標籤，按「已有 ÷ 需要」；醫療按保障種類 */
   function rate(have, need) {
     if (!need) return `<span class="mk-rate r9">未填</span>`;
-    const r = have / need, k = r <= 0 ? ["r0", "沒有保障"] : r < 0.4 ? ["r1", "非常低"] : r < 0.8 ? ["r2", "中等"] : ["r3", "相對安全"];
+    const r = have / need, k = r <= 0 ? ["r0", "沒有保障"] : r < 0.4 ? ["r1", "非常低"] : r < 1 ? ["r2", "中等"] : ["r3", "相對安全"];
     return `<span class="mk-rate ${k[0]}">${k[1]}</span>`;
   }
   function renderCheck() {
