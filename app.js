@@ -747,7 +747,7 @@
     setHdr(); window.addEventListener("resize", setHdr);
     const links = [...document.querySelectorAll(".nav-links a")];
     const setActive = (id) => {
-      links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + id));
+      links.forEach((l) => { const on = l.getAttribute("href") === "#" + id; l.classList.toggle("active", on); if (on) l.setAttribute("aria-current", "location"); else l.removeAttribute("aria-current"); });
       const a = links.find((l) => l.getAttribute("href") === "#" + id);
       if (a) { const nav = a.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2; }
     };
@@ -756,7 +756,7 @@
         entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
       }, { rootMargin: "-30% 0px -65% 0px" });
       document.querySelectorAll(".chapter").forEach((el) => io.observe(el));
-      const heroIo = new IntersectionObserver((entries) => { entries.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove("active")); } }); }, { rootMargin: "0px 0px -60% 0px" });
+      const heroIo = new IntersectionObserver((entries) => { entries.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => { l.classList.remove("active"); l.removeAttribute("aria-current"); }); } }); }, { rootMargin: "0px 0px -60% 0px" });
       heroIo.observe($("top"));
     }
   }
@@ -764,7 +764,7 @@
   function bindControls() {
     document.querySelectorAll("[data-trend]").forEach((b) => b.addEventListener("click", () => {
       state.trend = b.dataset.trend;
-      document.querySelectorAll("[data-trend]").forEach((x) => x.classList.toggle("on", x === b));
+      document.querySelectorAll("[data-trend]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
       renderTrend();
     }));
     const det = $("rateChart").closest("details");
