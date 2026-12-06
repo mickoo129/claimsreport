@@ -64,9 +64,9 @@
       <h3 class="sub-title"><span>1.1</span>賠款走勢：差不多翻倍</h3>
       <div class="kf" id="kf-trend"></div>
       <div class="card">
-        <div class="seg" role="tablist" aria-label="走勢圖顯示方式">
-          <button class="on" data-trend="amount" type="button">每年金額（億）</button>
-          <button data-trend="index" type="button">升了多少（對比 2019）</button>
+        <div class="seg" role="group" aria-label="走勢圖顯示方式">
+          <button class="on" data-trend="amount" type="button" aria-pressed="true">每年金額（億）</button>
+          <button data-trend="index" type="button" aria-pressed="false">升了多少（對比 2019）</button>
         </div>
         <div class="chart-box tall"><canvas id="trendChart" aria-label="2019 至 2025 年四類賠償金額"></canvas></div>
         <p class="chart-note" id="trendNote"></p>
@@ -276,5 +276,11 @@ document.querySelectorAll('.mk-print-date').forEach(function(e){e.textContent=d.
 })();
 </script>
 <!-- /MKPA 列印保護 -->
+<script>/* MKPA 標準：可捲動框（闊表格等）加 tabindex／role／aria-label，等鍵盤都捲到；新加入嘅表格自動處理 */
+(function(){var SEL='.table-wrap,.table-scroll,.tbl-wrap,.cmpwrap,.mk-scroll',t=0;
+function lab(w){var e=w,h=null;while(e&&e!==document.body&&!h){var p=e.previousElementSibling;while(p&&!h){if(/^H[1-4]$/.test(p.tagName))h=p;else if(p.querySelectorAll){var q=p.querySelectorAll('h1,h2,h3,h4');if(q.length)h=q[q.length-1];}p=p.previousElementSibling;}e=e.parentElement;}
+return (h?h.textContent.replace(/\s+/g,' ').trim().slice(0,40)+'：':'')+'表格，可左右捲動';}
+function fix(){t=0;document.querySelectorAll(SEL).forEach(function(w){if(w.hasAttribute('tabindex'))return;w.tabIndex=0;w.setAttribute('role','region');if(!w.hasAttribute('aria-label'))w.setAttribute('aria-label',lab(w));});}
+fix();new MutationObserver(function(){if(!t)t=requestAnimationFrame(fix);}).observe(document.body,{childList:true,subtree:true});})();</script>
 </body>
 </html>
