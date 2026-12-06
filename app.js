@@ -93,7 +93,7 @@
   const PERSON = '<path d="M12 2.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm-7 19c0-4.6 3.1-8 7-8s7 3.4 7 8c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1Z"/>';
   const BLOCK = '<rect x="3" y="3" width="18" height="18" rx="4"/>';
   const picto = (n, filled, on, off, shape) => `<span class="picto" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<svg viewBox="0 0 24 24" fill="${i < filled ? on : off}">${shape}</svg>`).join("")}</span>`;
-  const TEXT_INK = { "#D86F35": "#B95924", "#158E92": "#138185" }; /* 白底寫字用分類文字色 */
+  const TEXT_INK = { "#D86F35": "#AC5322", "#158E92": "#12787C" }; /* 白底寫字用分類文字色 */
   function keyFact(id, big, text, extra = "", color = C.accent) {
     color = TEXT_INK[color] || color;
     const el = $(id);
@@ -733,7 +733,7 @@
       ["危疾", "投保時有沒有如實申報健康狀況？", "危疾每 100 宗申請約有 85–89 宗獲賠，是四類之中最低。如實申報、清楚定義，可以減低日後爭議。"],
       ["全部", "上一次檢視保障是何時？", "手術費、病房費年年升，投保數年後，保額可能已經追不上。建議每 1–2 年檢視一次。"]
     ];
-    const col = { 危疾: "#953CB3", 醫療: "#3072D4", 人壽: "#B95924", 全部: "#0E5E57" };
+    const col = { 危疾: "#953CB3", 醫療: "#3072D4", 人壽: "#AC5322", 全部: "#0E5E57" };
     $("questions").innerHTML = q.map((x) => `<li><span class="q-tag" style="background:${col[x[0]]}">${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></li>`).join("");
     $("sourceList").innerHTML = D.sources.map((s) => `<li>${s}</li>`).join("");
     $("footMeta").textContent = `最後更新：${D.meta.updated} · 數據年份 ${YEARS[0]}–${LATEST}`;

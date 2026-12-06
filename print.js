@@ -4,10 +4,10 @@
   const D = window.CLAIMS;
   const YEARS = D.meta.years, Y = D.meta.latest, Y0 = YEARS[0];
   const CATS = [
-    { key: "hospital", name: "住院", long: "醫療／住院", color: "#3072D4", soft: "#A8C4ED", bg: "#F1F5FC" },
-    { key: "death", name: "身故", long: "人壽／身故", color: "#D86F35", ink: "#B95924", soft: "#EFC3AA", bg: "#FCF5F1" },
+    { key: "hospital", name: "住院", long: "醫療／住院", color: "#3072D4", ink: "#2A66C2", soft: "#A8C4ED", bg: "#F1F5FC" },
+    { key: "death", name: "身故", long: "人壽／身故", color: "#D86F35", ink: "#AC5322", soft: "#EFC3AA", bg: "#FCF5F1" },
     { key: "critical", name: "危疾", long: "危疾", color: "#953CB3", soft: "#D2ADDF", bg: "#F8F1FA" },
-    { key: "accident", name: "意外", long: "意外", color: "#158E92", ink: "#138185", soft: "#9DD0D1", bg: "#EFF7F7" }
+    { key: "accident", name: "意外", long: "意外", color: "#158E92", ink: "#12787C", soft: "#9DD0D1", bg: "#EFF7F7" }
   ];
   const CAT = Object.fromEntries(CATS.map((c) => [c.key, c]));
   const NAVY = { key: "all", long: "總覽", color: "#0E5E57", soft: "#C9DDD8", bg: "#E7F1EF" };

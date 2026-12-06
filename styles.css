@@ -68,9 +68,9 @@ a { color: inherit; }
 .br-sm { display: none; }
 .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 36px; background: rgba(255,255,255,.14); border-radius: var(--radius); overflow: hidden; }
 .hstat { background: var(--navy); padding: 18px 20px; }
-.hstat .k { font-size: 13px; color: #aeb6c8; }
+.hstat .k { font-size: 13px; color: #d5e3df; }
 .hstat .v { font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; line-height: 1.2; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
-.hstat .s { font-size: 13px; color: #C9DDD8; }
+.hstat .s { font-size: 13px; color: #e2ece9; }
 .takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
 .tk { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius); padding: 16px 18px; }
 .tk b { display: block; font-size: 16px; margin-bottom: 4px; }
@@ -210,7 +210,7 @@ a { color: inherit; }
 .foot-top p { margin-top: 6px; }
 .sources { padding-left: 20px; margin: 0; }
 .sources li { margin: 4px 0; }
-.foot-meta { margin-top: 18px; color: #9aa3b6; font-size: 13px; }
+.foot-meta { margin-top: 18px; color: #d5e3df; font-size: 13px; }
 
 /* tooltips (chart.js uses its own) */
 
@@ -262,16 +262,16 @@ a { color: inherit; }
 .punch-text { font-size: 17px; color: #dfe3ec; max-width: 30rem; }
 .punch-text b { color: #fff; }
 .perday { margin-top: 26px; }
-.pd-title { font-size: 13px; color: #aeb6c8; margin-bottom: 8px; }
+.pd-title { font-size: 13px; color: #d5e3df; margin-bottom: 8px; }
 .pd-grid { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); gap: 10px; }
 .pd { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 12px 14px; }
 .pd:first-child { background: rgba(240,178,143,.14); border-color: rgba(240,178,143,.35); }
-.pd-k { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #C9DDD8; }
+.pd-k { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #e2ece9; }
 .pd-k i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 .pd b { display: block; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.25; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.pd-s { font-size: 12px; color: #9aa3b6; }
+.pd-s { font-size: 12px; color: #d5e3df; }
 .hstat .k { display: flex; justify-content: space-between; gap: 6px; }
-.hstat .yr { color: #7f89a0; font-size: 12px; }
+.hstat .yr { color: #c4d9d4; font-size: 12px; }
 .spark { display: block; width: 100%; max-width: 160px; height: 32px; margin: 4px 0 6px; }
 a.tk { text-decoration: none; color: inherit; display: block; transition: background .15s; }
 a.tk:hover { background: rgba(255,255,255,.11); }
@@ -337,10 +337,10 @@ a.tk:hover { background: rgba(255,255,255,.11); }
 .nav-links a[data-cat="check"] { --c: var(--mk-brand); --c-ink: var(--mk-brand-ink); }
 
 .chapter { --c: #0E5E57; --soft: #E7F1EF; padding-bottom: 56px; scroll-margin-top: 60px; }
-.chapter[data-cat="hospital"] { --c: #3072D4; --c-ink: #3072D4; --soft: #F1F5FC; }
+.chapter[data-cat="hospital"] { --c: #3072D4; --c-ink: #2A66C2; --soft: #F1F5FC; }
 .chapter[data-cat="critical"] { --c: #953CB3; --c-ink: #953CB3; --soft: #F8F1FA; }
-.chapter[data-cat="death"] { --c: #D86F35; --c-ink: #B95924; --soft: #FCF5F1; }
-.chapter[data-cat="accident"] { --c: #158E92; --c-ink: #138185; --soft: #EFF7F7; }
+.chapter[data-cat="death"] { --c: #D86F35; --c-ink: #AC5322; --soft: #FCF5F1; }
+.chapter[data-cat="accident"] { --c: #158E92; --c-ink: #12787C; --soft: #EFF7F7; }
 .chapter[data-cat="check"] { --c: #00753E; --soft: #E6F6EE; }
 .ch-banner { background: var(--soft); border-top: 6px solid var(--c); padding: 40px 0 28px; margin-bottom: 28px; }
 .ch-no { display: inline-block; font-size: 13px; font-weight: 700; color: #fff; background: var(--c-ink, var(--c)); border-radius: 999px; padding: 3px 12px; margin-bottom: 10px; }
@@ -366,7 +366,7 @@ a.tk:hover { background: rgba(255,255,255,.11); }
 .chapter .kf { border-left: 6px solid var(--c); }
 .chapter[data-cat="all"] .card { border-top-color: #0E5E57; }
 .year-pick.sticky-pick { position: sticky; top: calc(var(--hdr-h, 60px) + 8px); z-index: 10; background: var(--bg); padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); margin: 24px 0 4px; box-shadow: var(--shadow); }
-.year-pick.sticky-pick .lbl { color: var(--c); font-weight: 700; }
+.year-pick.sticky-pick .lbl { color: var(--c-ink, var(--c)); font-weight: 700; }
 .year-pick.sticky-pick button.on { background: var(--c-ink, var(--c)); border-color: var(--c-ink, var(--c)); }
 a.pd { text-decoration: none; color: inherit; border-top: 3px solid var(--c); transition: background .15s; }
 a.pd:hover { background: rgba(255,255,255,.14); }
@@ -389,7 +389,7 @@ a.mult:hover { background: #fff; }
 
 /* ===== MKPA 統一標準（由 _standard/mkpa.css 複製，修改請先改呢份再同步到各工具）===== */
 :root{
-  --mk-brand:#00A758; --mk-brand-ink:#00753E; --mk-brand-soft:#E6F6EE; --mk-brand-line:#B4E2C8;
+  --mk-brand:#00A758; --mk-brand-fill:#008647; --mk-brand-ink:#00753E; --mk-brand-soft:#E6F6EE; --mk-brand-line:#B4E2C8;
   --mk-deep:#0E5E57; --mk-ink:#1D2B2A; --mk-muted:#5B6B6A;
   --mk-bg:#F6F9F8; --mk-surface:#FFFFFF; --mk-line:#E3E9E7;
   --mk-warn:#8A5B00; --mk-warn-soft:#FFF5DC; --mk-danger:#C62828; --mk-danger-soft:#FDECEC;
@@ -399,12 +399,12 @@ a.mult:hover { background: #fff; }
   --mk-gutter:clamp(16px,3vw,32px);       /* 兩邊留白：手機 16px → 桌面 32px */
   /* 分類色盤：主色（圓點、色條、圖表）／ -ink 白底寫字 ／ -soft 淺底 */
   --mk-cat-1:#3072D4; --mk-cat-1-ink:#2A66C2; --mk-cat-1-soft:#F1F5FC;   /* 1 醫療／住院 */
-  --mk-cat-2:#D86F35; --mk-cat-2-ink:#B95924; --mk-cat-2-soft:#FCF5F1;   /* 2 人壽／身故 */
+  --mk-cat-2:#D86F35; --mk-cat-2-ink:#AC5322; --mk-cat-2-soft:#FCF5F1;   /* 2 人壽／身故 */
   --mk-cat-3:#953CB3; --mk-cat-3-ink:#953CB3; --mk-cat-3-soft:#F8F1FA;   /* 3 危疾 */
-  --mk-cat-4:#158E92; --mk-cat-4-ink:#138185; --mk-cat-4-soft:#EFF7F7;   /* 4 意外 */
+  --mk-cat-4:#158E92; --mk-cat-4-ink:#12787C; --mk-cat-4-soft:#EFF7F7;   /* 4 意外 */
   --mk-cat-5:#C29323; --mk-cat-5-ink:#85651A; --mk-cat-5-soft:#FBF7F0;   /* 5 儲蓄／退休／強積金 */
-  --mk-cat-6:#CD486B; --mk-cat-6-ink:#CB4266; --mk-cat-6-soft:#FCF2F5;   /* 6 癌症 */
-  --mk-cat-7:#6F7377; --mk-cat-7-ink:#6F7377; --mk-cat-7-soft:#F5F5F5;   /* 7 中性／其他 */
+  --mk-cat-6:#CD486B; --mk-cat-6-ink:#C5365C; --mk-cat-6-soft:#FCF2F5;   /* 6 癌症 */
+  --mk-cat-7:#6F7377; --mk-cat-7-ink:#696D70; --mk-cat-7-soft:#F5F5F5;   /* 7 中性／其他 */
   --mk-cat-8:#845C4A; --mk-cat-8-ink:#845C4A; --mk-cat-8-soft:#F6F4F2;   /* 8 後備 */
 }
 /* 分類 class：加喺元素上就用 var(--c) var(--c-ink) var(--c-soft) */
@@ -442,7 +442,7 @@ a.mult:hover { background: #fff; }
 .mk-printhelp p{margin:0 0 10px}.mk-printhelp b{display:block;margin-bottom:2px;color:var(--mk-deep);font-size:15px}
 .mk-printhelp div{display:flex;gap:8px;justify-content:flex-end}
 .mk-printhelp button{font:inherit;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer;border:1px solid var(--mk-brand);background:#fff;color:var(--mk-brand-ink)}
-.mk-printhelp .mk-printhelp-copy{background:var(--mk-brand);color:#fff}
+.mk-printhelp .mk-printhelp-copy{background:var(--mk-brand-fill);border-color:var(--mk-brand-fill);color:#fff}
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .mk-no-print,.mk-print-btn,.mk-share-btn,.mk-toast,.mk-ecard-btn,.mk-home-link,.mk-printhelp{display:none!important}
@@ -495,7 +495,7 @@ a.mult:hover { background: #fff; }
 .mk-rate{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
 .mk-rate::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
 .mk-rate.r0{background:#D32F2F;color:#fff}
-.mk-rate.r1{background:#E65100;color:#fff}
+.mk-rate.r1{background:#CC4800;color:#fff}
 .mk-rate.r2{background:#F9B800;color:#3B2A00}
 .mk-rate.r3{background:#9BD3A0;color:#14532D}
 .mk-rate.r9{background:#E2E6E5;color:#4A5756}
@@ -638,7 +638,7 @@ tr.mk-row [class^="mk-ic-"],.mk-kpi-t [class^="mk-ic-"]{color:var(--c-ink,var(--
 .lvl-legend b { font-weight: 700; color: var(--ink); }
 .lvl-legend em { font-style: normal; font-size: 12px; color: var(--ink-2); background: #F1F4F3; border-radius: 6px; padding: 1px 7px; }
 /* 5.2 意外身故 */
-.acc-death b { color: #138185; }
+.acc-death b { color: #12787C; }
 .acc-death b.txt { font-family: var(--font); font-size: 26px; font-weight: 900; }
 /* 手機：闊表格提示可以左右掃 */
 .scroll-hint { display: none; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
