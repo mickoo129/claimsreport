@@ -180,7 +180,7 @@
     ${kf(`${Math.round(ci.max / ci.avg)} 倍`, `最高一宗 ${f.wan(ci.max)}，是平均 ${f.wan(ci.avg)} 的 ${Math.round(ci.max / ci.avg)} 倍。分別在於當初買了多少保額。`)}
     <div class="g2">
       ${box(`${Y} 年每宗賠償額分佈`, bars(D.bandLabels.map((l, i) => [l, ci.bands[i]]), (x, i) => i >= 3 ? K.color : K.soft, { total: ci.n }))}
-      ${box("平均 vs 最高一宗", chart("kMax", 40))}
+      ${box("每年最高一宗", chart("kMax", 40))}
     </div>
     ${sub("3.6", "危疾年輕化、兒童亦會患上")}
     ${kf("+13%", `20–44 歲癌症發病人數 10 年增加 13%。21–40 歲已經佔危疾賠償 ${f.p(ciAge[1], 0)}；1–14 歲兒童的頭號致命疾病都是癌症。`)}
@@ -229,7 +229,7 @@
     </div>
     <div class="g2">
       ${box(`${Y} 年每宗賠償額分佈`, bars(D.bandLabels.map((l, i) => [l, de.bands[i]]), (x, i) => i >= 3 ? L.color : L.soft, { total: de.n }))}
-      ${box("平均 vs 最高一宗", chart("lMax", 34))}
+      ${box("每年最高一宗", chart("lMax", 34))}
     </div>`);
   const DT = D.hk.deathTrend;
   page(L, "第 4 部分 · 人壽保險（續）", `
@@ -342,7 +342,7 @@
   yearBars("hAmt", YEARS.map((y) => D.summary[y].hospital.amt), H.color);
   yearBars("hCases", YEARS.map((y) => D.summary[y].hospital.cases), H.color);
   o = opts(); o.scales.y.ticks.callback = (v) => "$" + v / 1000 + "k";
-  mk("cSurgeon", { type: "line", data: { labels: I.surgeonMean.years.map(String), datasets: ["私家房", "半私家房", "標準房"].map((r, i) => lineDs(r, I.surgeonMean[r], ["#3072D4", "#D86F35", "#158E92"][i])) }, options: o });
+  mk("cSurgeon", { type: "line", data: { labels: I.surgeonMean.years.map(String), datasets: ["私家房", "半私家房", "標準房"].map((r, i) => lineDs(r, I.surgeonMean[r], ["#3072D4", "#C29323", "#6F7377"][i])) }, options: o });
   o = opts(); o.plugins.legend.display = false; o.scales.y.ticks.callback = (v) => v / 1e4 + " 萬";
   mk("hAge", { type: "bar", data: { labels: D.hk.hospByAge2025.map((x) => x[0] + " 歲"), datasets: [barDs("住院人數", D.hk.hospByAge2025.map((x) => x[1]), H.color, { maxBarThickness: 40 })] }, options: o });
 
@@ -359,13 +359,14 @@
   mk("kAgeDis", { type: "bar", data: { labels: names, datasets: D.ageGroups.map((g, i) => ({ label: g, data: names.map((n) => abd[n][i]), backgroundColor: ramp[i], borderColor: "#fff", borderWidth: { right: 1.5 }, borderSkipped: false, maxBarThickness: 26 })).filter((d) => sum(d.data) > 0) }, options: o });
   const maxChart = (id, key, c) => {
     const oo = opts(); oo.scales.y.beginAtZero = true; oo.scales.y.ticks.callback = (v) => v / 1e4 + " 萬";
-    mk(id, { type: "bar", data: { labels: YEARS, datasets: [barDs("最高一宗", YEARS.map((y) => D[key][y].max), c.soft, { order: 2 }), lineDs("平均每宗", YEARS.map((y) => D[key][y].avg), c.color, { type: "line", order: 1 })] }, options: oo });
+    oo.plugins.legend.display = false; /* 平均同最高差幾十倍，同一條軸平均會貼住 0，所以只畫最高 */
+    mk(id, { type: "bar", data: { labels: YEARS, datasets: [barDs("最高一宗", YEARS.map((y) => D[key][y].max), c.color)] }, options: oo });
   };
   maxChart("kMax", "critical", K);
   o = opts(); o.plugins.legend.display = false; o.scales.y.beginAtZero = true; o.scales.y.title = { display: true, text: "每十萬人新症", color: C.muted };
   mk("kYoung", { type: "bar", data: { labels: D.hk.youngCI.incidenceByAge.map((x) => x[0]), datasets: [barDs("發病率", D.hk.youngCI.incidenceByAge.map((x) => x[1]), [K.soft, K.color, K.color], { maxBarThickness: 40 })] }, options: o });
   o = opts(); o.scales.y.title = { display: true, text: "每年新症（宗）", color: C.muted };
-  mk("kCancerTrend", { type: "line", data: { labels: CT.years, datasets: Object.keys(CT).filter((k) => k !== "years").map((k, i) => lineDs(k, CT[k], [C.female, "#00A758", "#0E5E57", "#8A5B00"][i])) }, options: o });
+  mk("kCancerTrend", { type: "line", data: { labels: CT.years, datasets: Object.keys(CT).filter((k) => k !== "years").map((k, i) => lineDs(k, CT[k], ["#953CB3", "#158E92", "#C29323", "#845C4A"][i])) }, options: o });
 
   yearBars("lAmt", YEARS.map((y) => D.summary[y].death.amt), L.color);
   yearBars("lCases", YEARS.map((y) => D.summary[y].death.cases), L.color);
@@ -373,7 +374,7 @@
   mk("lGender", { type: "bar", data: { labels: D.ageGroups, datasets: [barDs("男", de.male, C.male), barDs("女", de.female, C.female)] }, options: o });
   maxChart("lMax", "death", L);
   o = opts(); o.scales.y.beginAtZero = true; o.scales.y.title = { display: true, text: "死亡人數", color: C.muted };
-  mk("lDeathTrend", { type: "line", data: { labels: DT.years, datasets: Object.keys(DT).filter((k) => k !== "years").map((k, i) => lineDs(k, DT[k], [L.color, "#0E5E57", "#5B6B6A"][i])) }, options: o });
+  mk("lDeathTrend", { type: "line", data: { labels: DT.years, datasets: Object.keys(DT).filter((k) => k !== "years").map((k, i) => lineDs(k, DT[k], [L.color, "#3072D4", "#6F7377"][i])) }, options: o });
 
   yearBars("aAmt", YEARS.map((y) => D.summary[y].accident.amt), A.color);
   yearBars("aCases", YEARS.map((y) => D.summary[y].accident.cases), A.color);

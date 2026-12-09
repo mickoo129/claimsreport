@@ -242,6 +242,7 @@ a { color: inherit; }
 @media print {
   @page { margin: 12mm; }
   body { background: #fff; font-size: 12px; }
+  .auto-tab,
   .topnav, .seg, .year-pick, .print-btn, .table-toggle summary, .form-grid { display: none !important; }
   .table-toggle > *:not(summary) { display: block !important; }
   .hero, .footer, .hstat { background: #fff !important; color: var(--ink) !important; }
@@ -708,3 +709,7 @@ tr.mk-row [class^="mk-ic-"],.mk-kpi-t [class^="mk-ic-"]{color:var(--c-ink,var(--
 .hero-cta span{font-size:14px;color:rgba(255,255,255,.82)}
 @media (max-width:560px){.hero-btn{width:100%;justify-content:center}}
 @media print{.hero-cta{display:none}}
+/* 圖表下面自動「看數字表」 */
+.auto-tab { margin-top: 8px; }
+.auto-tab .table-scroll { margin-top: 8px; overflow-x: auto; }
+.auto-tab .data-table { font-size: 13px; }

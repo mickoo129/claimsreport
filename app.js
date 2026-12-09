@@ -46,7 +46,76 @@
     const el = $(id);
     if (!el || !window.Chart) return;
     charts[id] = new Chart(el, config);
+    numTable(el, config);
   }
+
+  /* 每個圖下面一個「看數字表」（標準「圖表」：唔可以淨靠滑鼠移過先見到數字） */
+  function numTable(el, config) {
+    const box = el.closest(".chart-box");
+    if (!box || box.classList.contains("mini") || config.noTable) return;
+    let det = box.nextElementSibling;
+    if (!det || !det.classList.contains("auto-tab")) {
+      det = document.createElement("details");
+      det.className = "table-toggle auto-tab";
+      box.after(det);
+    }
+    const open = det.open;
+    const labels = config.data.labels;
+    const ds = config.data.datasets;
+    const tip = config.options && config.options.plugins && config.options.plugins.tooltip && config.options.plugins.tooltip.callbacks && config.options.plugins.tooltip.callbacks.label;
+    const fv = (d, v, i) => {
+      if (v == null) return "—";
+      if (tip) {
+        try {
+          const t = String(tip({ dataset: d, parsed: { x: v, y: v }, raw: v, label: labels[i], dataIndex: i })).trim();
+          const k = t.lastIndexOf("："); return k >= 0 ? t.slice(k + 1).trim() : t;
+        } catch (e) { /* 用預設格式 */ }
+      }
+      return Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    };
+    const T = config.table || {
+      head: [config.options && config.options.indexAxis === "y" ? "" : "", ...ds.map((d) => d.label)],
+      rows: labels.map((l, i) => [l, ...ds.map((d) => fv(d, d.data[i], i))])
+    };
+    det.innerHTML = `<summary>看數字表</summary><div class="table-scroll" tabindex="0" role="region" aria-label="${esc(el.getAttribute("aria-label") || "")}數字表，可左右捲動"><table class="data-table"><thead><tr>${T.head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${T.rows.map((r) => `<tr>${r.map((c, j) => j ? `<td class="num">${c}</td>` : `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    det.open = open;
+  }
+  const esc = (t) => String(t).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
+
+  /* 線尾直接寫名（標準「圖表」：兩條以上嘅線會交叉就線尾寫名） */
+  const endLabels = {
+    id: "endLabels",
+    afterDatasetsDraw(chart, args, o) {
+      if (!o || !o.on) return;
+      const ctx = chart.ctx, area = chart.chartArea, placed = [];
+      ctx.save();
+      ctx.font = `600 12px ${Chart.defaults.font.family}`;
+      ctx.textBaseline = "middle";
+      chart.data.datasets.map((d, i) => {
+        const meta = chart.getDatasetMeta(i);
+        if (meta.hidden || d.noEndLabel) return null;
+        const pts = meta.data.filter((p) => p && !p.skip);
+        const pt = pts[pts.length - 1];
+        return pt ? { y: pt.y, x: pt.x, d } : null;
+      }).filter(Boolean).sort((a, b) => a.y - b.y).forEach((l) => {
+        let y = l.y;
+        placed.forEach((q) => { if (Math.abs(q - y) < 15) y = q + 15; });
+        y = Math.min(y, area.bottom);
+        placed.push(y);
+        ctx.fillStyle = l.d.borderColor;
+        ctx.fillRect(l.x + 8, y - 4, 8, 8);
+        ctx.fillStyle = C.ink2;
+        ctx.fillText(l.d.label, l.x + 20, y);
+      });
+      ctx.restore();
+    }
+  };
+  const withEnd = (opts, ds) => {
+    const w = Math.max(...ds.map((d) => d.label.length)) * 12 + 28;
+    opts.plugins.endLabels = { on: true };
+    opts.layout = Object.assign({}, opts.layout, { padding: Object.assign({}, (opts.layout || {}).padding, { right: w }) });
+    return opts;
+  };
 
   function bars(list, color, opts = {}) {
     const total = opts.total || sum(list.map((x) => x[1]));
@@ -117,7 +186,7 @@
     });
   }
   const card = (title, inner, cls = "") => `<div class="card ${cls}"><h4 class="card-h">${title}</h4>${inner}</div>`;
-  const chartBox = (id, label, cls = "") => `<div class="chart-box ${cls}"><canvas id="${id}" aria-label="${label}"></canvas></div>`;
+  const chartBox = (id, label, cls = "") => `<div class="chart-box ${cls}"><canvas id="${id}" role="img" aria-label="${label}"></canvas></div>`;
   const subTitle = (no, t) => `<h3 class="sub-title"><span>${no}</span>${t}</h3>`;
   const lead = (t) => `<p class="sub-lead">${t}</p>`;
 
@@ -206,7 +275,7 @@
       label: (ctx) => mode === "amount" ? ` ${ctx.dataset.label}：${fmt.yi(ctx.parsed.y)} 億` : ` ${ctx.dataset.label}：${ctx.parsed.y > 0 ? "+" : ""}${ctx.parsed.y}%`,
       footer: (items) => mode === "amount" ? `四類合計：${fmt.yi(sum(items.map((i) => i.parsed.y)))} 億` : ""
     };
-    draw("trendChart", { type: mode === "amount" ? "bar" : "line", data: { labels: YEARS, datasets }, options: opts });
+    draw("trendChart", { type: mode === "amount" ? "bar" : "line", data: { labels: YEARS, datasets }, options: opts, noTable: true });
     const g = (k) => growth(D.summary[LATEST][k].amt, D.summary[base][k].amt);
     $("trendNote").innerHTML = `${base} → ${LATEST}：醫療／住院 <b>+${g("hospital")}%</b>、危疾 <b>+${g("critical")}%</b>、人壽／身故 <b>+${g("death")}%</b>、意外 <b>+${g("accident")}%</b>。`;
     $("trendTable").innerHTML = `<table class="data-table"><thead><tr><th>年份</th><th>公布總額</th>${CATS.map((c) => `<th>${c.long}（億）</th>`).join("")}</tr></thead><tbody>${
@@ -219,7 +288,7 @@
       const first = D.summary[YEARS[0]][c.key].cases, last = D.summary[LATEST][c.key].cases;
       return `<a class="mult" href="${c.anchor}" style="--c:${c.color}"><div class="mult-h"><span><i style="background:${c.color}"></i>${c.long}</span><b style="color:${TEXT_INK[c.color] || c.color}">+${growth(last, first)}%</b></div>
         <div class="mult-v num"><span class="nw">${fmt.num(first)} →</span> <span class="nw"><b>${fmt.num(last)}</b> 宗</span></div>
-        <div class="chart-box mini"><canvas id="cnt-${c.key}" aria-label="${c.long}每年成功獲賠宗數"></canvas></div></a>`;
+        <div class="chart-box mini"><canvas id="cnt-${c.key}" role="img" aria-label="${c.long}每年成功獲賠宗數"></canvas></div></a>`;
     }).join("");
     CATS.forEach((c) => drawYearBars("cnt-" + c.key, YEARS.map((y) => D.summary[y][c.key].cases), c, (v) => fmt.num(v) + " 宗", true));
   }
@@ -269,7 +338,8 @@
     opts.scales.y.min = 80; opts.scales.y.max = 100;
     opts.scales.y.ticks.callback = (v) => v + "%";
     opts.plugins.tooltip.callbacks = { label: (ctx) => ` ${ctx.dataset.label}：${ctx.parsed.y}%` };
-    draw("rateChart", { type: "line", data: { labels: ys, datasets: CATS.map((c) => lineDs(c.long, ys.map((y) => D.summary[y][c.key].rate), c.color)) }, options: opts });
+    const rds = CATS.map((c) => lineDs(c.long, ys.map((y) => D.summary[y][c.key].rate), c.color));
+    draw("rateChart", { type: "line", data: { labels: ys, datasets: rds }, options: withEnd(opts, rds), plugins: [endLabels] });
   }
 
   function renderOverviewFacts() {
@@ -342,11 +412,12 @@
     drawYearBars("hospCases", YEARS.map((y) => D.summary[y].hospital.cases), c, (v) => fmt.num(v) + " 宗");
     void avgSeries;
 
-    const rooms = ["私家房", "半私家房", "標準房"], rc = ["#3072D4", "#D86F35", "#158E92"];
+    const rooms = ["私家房", "半私家房", "標準房"], rc = ["#3072D4", "#C29323", "#6F7377"]; /* 唔用橙色（人壽色）；藍、金、灰驗過色弱分得到 */
     let opts = baseOpts();
     opts.scales.y.ticks.callback = (v) => "$" + v / 1000 + "k";
     opts.plugins.tooltip.callbacks = { label: (ctx) => ` ${ctx.dataset.label}：${fmt.money(ctx.parsed.y)}` };
-    draw("surgeonChart", { type: "line", data: { labels: I.surgeonMean.years.map(String), datasets: rooms.map((r, i) => lineDs(r, I.surgeonMean[r], rc[i], { pointRadius: 5, tension: 0.15 })) }, options: opts });
+    const sds = rooms.map((r, i) => lineDs(r, I.surgeonMean[r], rc[i], { pointRadius: 5, tension: 0.15 }));
+    draw("surgeonChart", { type: "line", data: { labels: I.surgeonMean.years.map(String), datasets: sds }, options: withEnd(opts, sds), plugins: [endLabels] });
 
     const maxFee = Math.max(...I.doctorFees.map((d) => d[2]));
     $("doctorFees").innerHTML = I.doctorFees.map((d) => `
@@ -437,7 +508,7 @@
       <div class="kf" id="kf-${key}-amount"></div>
       <div class="grid-2">
         ${card(`${c.long}：每宗賠償額分佈<span class="yr-tag" data-yr="${key}"></span>`, `<div id="${key}-bands"></div>`)}
-        ${card(`${c.long}：平均 vs 最高一宗`, chartBox(key + "-max", `${c.long}平均及最高賠償額`) + `<div class="mini-stats" id="${key}-amountStats"></div>`)}
+        ${card(`${c.long}：每年最高一宗`, chartBox(key + "-max", `${c.long}每年最高一宗賠償額`) + `<p class="chart-note">同年平均每宗只有數十萬，畫在同一個圖會貼近 0，所以平均寫在數字表和下面。</p>` + `<div class="mini-stats" id="${key}-amountStats"></div>`)}
       </div>
       </div>
       ${isCI ? `${subTitle("3.6", "危疾年輕化、兒童亦會患上")}
@@ -483,10 +554,11 @@
     opts.scales.y.beginAtZero = true;
     opts.scales.y.ticks.callback = (v) => v / 1e4 + " 萬";
     opts.plugins.tooltip.callbacks = { label: (ctx) => ` ${ctx.dataset.label}：${fmt.money(ctx.parsed.y)}` };
+    /* 平均（數十萬）同最高（數千萬）擺同一條軸，平均會貼住 0，所以圖只畫最高一宗，平均寫喺數字表同下面 */
+    opts.plugins.legend.display = false;
     draw(key + "-max", { type: "bar", data: { labels: YEARS, datasets: [
-      barDs("最高一宗", YEARS.map((y) => D[key][y].max), c.soft, { order: 2, maxBarThickness: 40 }),
-      lineDs("平均每宗", YEARS.map((y) => D[key][y].avg), c.color, { type: "line", order: 1 })
-    ] }, options: opts });
+      barDs("最高一宗", YEARS.map((y) => D[key][y].max), c.color, { maxBarThickness: 40 })
+    ] }, options: opts, table: { head: ["年份", "最高一宗", "平均每宗", "最高是平均的"], rows: YEARS.map((y) => [y, fmt.wan(D[key][y].max), fmt.wan(D[key][y].avg), Math.round(D[key][y].max / D[key][y].avg) + " 倍"]) } });
 
     // key facts
     if (isCI) {
@@ -513,12 +585,13 @@
       const st = D.hk.survivalTrend;
       keyFact("kf-survival", `${st[0][1]}% → ${st[1][1]}%`,
         `<b>香港癌症病人五年存活率正在上升（${st[0][0]} → ${st[1][0]}）。</b>早發現、治療進步，存活時間延長了；但治療期亦長了，要預留足夠醫療費和停工期間的收入。`, "", c.color);
-      const T2 = D.hk.cancerTrend, tcols = [C.female, "#00A758", "#0E5E57", "#8A5B00"];
+      const T2 = D.hk.cancerTrend, tcols = ["#953CB3", "#158E92", "#C29323", "#845C4A"]; /* 分類色 3、4、5、8：全部兩兩比較，色弱都分得到 */
       const names2 = Object.keys(T2).filter((k) => k !== "years");
       o3 = baseOpts();
       o3.scales.y.title = { display: true, text: "每年新症（宗）", color: C.muted };
       o3.plugins.tooltip.callbacks = { label: (ctx) => ` ${ctx.dataset.label}：${fmt.num(ctx.parsed.y)} 宗` };
-      draw("hkCancerTrend", { type: "line", data: { labels: T2.years, datasets: names2.map((k, i) => lineDs(k, T2[k], tcols[i])) }, options: o3 });
+      const cds = names2.map((k, i) => lineDs(k, T2[k], tcols[i]));
+      draw("hkCancerTrend", { type: "line", data: { labels: T2.years, datasets: cds }, options: withEnd(o3, cds), plugins: [endLabels] });
       const ly = T2.years.length - 1;
       $("hkCancerTrendNote").textContent = `按數據年份（香港癌症資料統計中心）。${T2.years[0]} → ${T2.years[ly]}：肺癌 +${growth(T2["肺癌"][ly], T2["肺癌"][0])}%、乳癌 +${growth(T2["乳癌"][ly], T2["乳癌"][0])}%、前列腺癌 +${growth(T2["前列腺癌"][ly], T2["前列腺癌"][0])}%。2020 年新症數字下跌，與疫情期間較少人接受檢查有關。`;
 
@@ -540,12 +613,13 @@
       keyFact("kf-death-amount", fmt.p(pct(L.bands[0], L.n), 0),
         `<b>${fmt.p(pct(L.bands[0], L.n), 0)} 身故個案賠 $25 萬或以下。</b>最高一宗 ${fmt.wan(L.max)}，分別在於當初買了多少保額：人壽保額要按家庭開支、按揭和供養年期去計。`, "", c.color);
       $("hkDeath").innerHTML = bars(D.hk.death2024, "#5B6B6A", { valueFn: (x) => fmt.num(x[1]) + " 人" });
-      const DT = D.hk.deathTrend, dk = Object.keys(DT).filter((k) => k !== "years"), dcols = [c.color, "#0E5E57", "#5B6B6A"];
+      const DT = D.hk.deathTrend, dk = Object.keys(DT).filter((k) => k !== "years"), dcols = [c.color, "#3072D4", "#6F7377"]; /* 橙、藍、灰：驗過分得到 */
       const o4 = baseOpts();
       o4.scales.y.beginAtZero = true;
       o4.scales.y.title = { display: true, text: "死亡人數", color: C.muted };
       o4.plugins.tooltip.callbacks = { label: (ctx) => ` ${ctx.dataset.label}：${fmt.num(ctx.parsed.y)} 人` };
-      draw("hkDeathTrend", { type: "line", data: { labels: DT.years, datasets: dk.map((k, i) => lineDs(k, DT[k], dcols[i])) }, options: o4 });
+      const dds = dk.map((k, i) => lineDs(k, DT[k], dcols[i]));
+      draw("hkDeathTrend", { type: "line", data: { labels: DT.years, datasets: dds }, options: withEnd(o4, dds), plugins: [endLabels] });
     }
     renderTypeDetail(key);
   }
