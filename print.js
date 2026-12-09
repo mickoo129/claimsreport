@@ -251,6 +251,24 @@
     ${box("平均每宗賠多少？", chart("aAvg", 46) + `<p class="note">總額 ÷ 成功宗數推算。報告沒有公布意外類型及年齡分佈。${accDeath ? `${Y} 年身故賠償之中有 ${accDeath[1]} 宗是意外身故。` : ""}</p>`)}`);
 
   /* ---- 11 check ---- */
+  /* 按客人情況列印：網頁版保障檢查帶過嚟嘅輸入（print.html#check&e=…）；冇就照舊留空俾人手寫 */
+  const MY = (() => {
+    if (!location.hash.startsWith("#check&")) return null;
+    const q = new URLSearchParams(location.hash.slice(7)), n = (k) => Math.max(0, Number(q.get(k)) || 0);
+    const m = { e: n("e"), y: n("y"), d: n("d"), s: n("s"), l: n("l"), i: n("i"), c: n("c"), med: n("m"), t: q.get("t") || "limit" };
+    const lv = (have, need) => { if (!need) return "未填"; const r = have / need; return r <= 0 ? "沒有保障" : r < 0.4 ? "非常低" : r < 1 ? "中等" : "相對安全"; };
+    const gap = (have, need) => `<b>${lv(have, need)}</b>${need > have ? `，仍差約 ${f.wan(need - have)}` : ""}`;
+    const drug = D.inflation.drugs[0][2], complexTop = D.inflation.complex[0][2];
+    m.lifeNeed = m.e * 12 * m.y + m.d;
+    m.lifeGap = gap(m.l + m.s, m.lifeNeed);
+    m.ciGap = gap(m.c, m.i * 3);
+    m.medHave = m.t === "none" ? "沒有個人醫保" : m.t === "full" ? "全數賠償類型" : `每年限額 ${f.wan(m.med)}`;
+    m.medGap = m.t === "none" ? "<b>沒有保障</b>：住院、手術須自付或輪候公立醫院"
+      : m.t === "full" || m.med >= drug ? "<b>相對安全</b>：留意門診癌症治療、標靶藥是否包括"
+      : m.med >= complexTop ? `<b>中等</b>：夠一次大型手術（${f.wan(complexTop)}），未必夠一年標靶藥（${f.wan(drug)}）`
+      : `<b>非常低</b>：低於一次複雜大手術（${f.wan(complexTop)}）`;
+    return m;
+  })();
   const qs = [
     ["危疾", "我的危疾保單賠多少次？", "癌症、心臟病、中風都有機會復發。如果只賠一次，第二次患病就要自行承擔。"],
     ["醫療", "醫療保險有沒有全數賠償，或夠高的每年限額？", "一次複雜手術可以達到 $86 萬，一年標靶藥可以超過 $180 萬。"],
@@ -263,14 +281,15 @@
     ${sub("6.1", "與顧問商討之前，問自己 5 條問題")}
     <ol class="qs">${qs.map((q) => `<li><b><span class="qt" style="background:${qc[q[0]]}">${q[0]}</span>${q[1]}</b>${q[2]}</li>`).join("")}</ol>
     ${sub("6.2", "我的保障一覽")}
-    <table class="fill">
+    ${MY ? `<p class="case"><b>列印情況</b>　按你在網頁填寫的資料計算：家庭開支每月 <b>${f.wan(MY.e)}</b> × ${MY.y} 年・債務 <b>${f.wan(MY.d)}</b>・儲蓄 <b>${f.wan(MY.s)}</b>・年收入 <b>${f.wan(MY.i)}</b>（評級按已有 ÷ 需要，只作參考）</p>` : ""}
+    <table class="fill${MY ? " mine" : ""}">
       <thead><tr><th>保障</th><th>現有保額／計劃</th><th>建議參考</th><th>缺口／跟進</th></tr></thead>
       <tbody>
-        <tr><td style="border-left:1.2mm solid ${H.color}">醫療</td><td></td><td>全數賠償或足夠年限額；門診癌症治療</td><td></td></tr>
-        <tr><td style="border-left:1.2mm solid ${K.color}">危疾</td><td></td><td>年收入 3–5 倍；有沒有多次賠償</td><td></td></tr>
-        <tr><td style="border-left:1.2mm solid ${L.color}">人壽</td><td></td><td>家庭開支 × 年數 ＋ 債務 − 儲蓄</td><td></td></tr>
+        <tr><td style="border-left:1.2mm solid ${H.color}">醫療</td><td>${MY ? MY.medHave : ""}</td><td>全數賠償或足夠年限額；門診癌症治療</td><td>${MY ? MY.medGap : ""}</td></tr>
+        <tr><td style="border-left:1.2mm solid ${K.color}">危疾</td><td>${MY ? f.wan(MY.c) : ""}</td><td>年收入 3–5 倍${MY ? `（${f.wan(MY.i * 3)}–${f.wan(MY.i * 5)}）` : ""}；有沒有多次賠償</td><td>${MY ? MY.ciGap : ""}</td></tr>
+        <tr><td style="border-left:1.2mm solid ${L.color}">人壽</td><td>${MY ? `${f.wan(MY.l)}（另儲蓄 ${f.wan(MY.s)}）` : ""}</td><td>家庭開支 × 年數 ＋ 債務${MY ? `（${f.wan(MY.lifeNeed)}）` : ""}</td><td>${MY ? MY.lifeGap : ""}</td></tr>
         <tr><td style="border-left:1.2mm solid ${A.color}">意外</td><td></td><td></td><td></td></tr>
-        <tr><td>其他</td><td></td><td></td><td></td></tr>
+        ${MY ? "" : `<tr><td>其他</td><td></td><td></td><td></td></tr>`}
       </tbody>
     </table>
     <div class="contact">

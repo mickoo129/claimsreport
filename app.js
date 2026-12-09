@@ -808,6 +808,8 @@
     renderYearPicks();
     const fromLink = readCkHash();
     renderCheck();
+    /* 按客人情況列印：保障檢查有改過，就將輸入帶去 A4 列印版（print.html#check&…） */
+    document.querySelectorAll("a.print-btn").forEach((a) => a.addEventListener("click", () => { a.href = "print.html" + ckHash(); }));
     renderNext();
     bindControls();
     bindNav();
