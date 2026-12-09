@@ -157,3 +157,9 @@ th { color: var(--muted); font-weight: 500; font-size: 7.5pt; }
 .waits em { display: block; font-style: normal; font-size: 7.5pt; color: var(--muted); }
 .src { columns: 2; column-gap: 6mm; } .src li { break-inside: avoid; }
 .fill td { height: 8.5mm; }
+
+/* 按客人情況列印：網頁版保障檢查帶過嚟嘅資料 */
+.case { margin: 0 0 2mm; padding: 1.5mm 3mm; border: 1px solid var(--line); border-left: 1.2mm solid #00A758; border-radius: 1.5mm; font-size: 8.5pt; line-height: 1.5; }
+.case b { color: #0E5E57; }
+.fill td { font-size: 8.5pt; }
+.fill.mine td { height: 6mm; padding-top: 1mm; padding-bottom: 1mm; }
