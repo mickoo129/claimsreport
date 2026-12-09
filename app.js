@@ -24,9 +24,9 @@
     num: (n) => Math.round(n).toLocaleString("en-US"),
     money: (n) => "$" + Math.round(n).toLocaleString("en-US"),
     wan: (n) => {
-      if (n >= 1e8) return "$" + fmt.yi(n / 1e8) + "億";
-      if (n >= 1e5) return "$" + Math.round(n / 1e4).toLocaleString("en-US") + "萬";
-      if (n >= 1e4) return "$" + (n / 1e4).toFixed(1).replace(/\.0$/, "") + "萬";
+      if (n >= 1e8) return "$" + fmt.yi(n / 1e8) + " 億";
+      if (n >= 1e5) return "$" + Math.round(n / 1e4).toLocaleString("en-US") + " 萬";
+      if (n >= 1e4) return "$" + (n / 1e4).toFixed(1).replace(/\.0$/, "") + " 萬";
       return fmt.money(n);
     },
     p: (n, d = 1) => Number(n).toFixed(d) + "%",
@@ -148,10 +148,10 @@
       <div class="punch-text">就有一宗理賠成功賠出</div>
       <div class="punch-figs">
         <div class="pf"><b>${cnt(s.cases)}<small>宗</small></b><span>${LATEST} 年成功理賠</span></div>
-        <div class="pf"><b>${cnt(s.total, { pre: "$" })}<small>億+</small></b><span>${LATEST} 年合共賠出</span></div>
+        <div class="pf"><b>${cnt(s.total, { pre: "$" })}<small> 億+</small></b><span>${LATEST} 年合共賠出</span></div>
       </div>`;
     const perDay = [
-      [null, "每日賠出", cnt((s.total * 1e8) / days / 1e4, { pre: "$", post: "萬" }), C.accent, "全年 " + s.total + " 億 ÷ 365 日"],
+      [null, "每日賠出", cnt((s.total * 1e8) / days / 1e4, { pre: "$", post: " 萬" }), C.accent, "全年 " + s.total + " 億 ÷ 365 日"],
       ["hospital", "醫療／住院", cnt(s.hospital.cases / days, { post: " 宗" }), CAT.hospital.color, "每日 →"],
       ["critical", "危疾", cnt(ci.n / days, { post: " 宗", dec: 1 }), CAT.critical.color, "每日約 " + Math.round(ci.n / days) + " 人 →"],
       ["death", "人壽／身故", cnt(de.n / days, { post: " 宗", dec: 1 }), CAT.death.color, "每日約 " + Math.round(de.n / days) + " 個家庭 →"],
@@ -169,7 +169,7 @@
       ciMax: YEARS.map((y) => D.critical[y].max)
     };
     $("heroStats").innerHTML = [
-      ["四類總賠償", `${s.total}億+`, `${YEARS[0]} 年 ${s0.total} 億 <span class="nw">→ 升 ${growth(s.total, s0.total)}%</span>`, series.total],
+      ["四類總賠償", `${s.total} 億+`, `${YEARS[0]} 年 ${s0.total} 億 <span class="nw">→ 升 ${growth(s.total, s0.total)}%</span>`, series.total],
       ["醫療：住院賠償宗數", fmt.num(s.hospital.cases), `${YEARS[0]} 年 ${fmt.num(s0.hospital.cases)} <span class="nw">→ 升 ${growth(s.hospital.cases, s0.hospital.cases)}%</span>`, series.hosp],
       ["危疾：女性佔比", fmt.p(femaleShare(ci), 0), `歷年都維持在 63–68%`, series.female, [0, 100]],
       ["危疾：最高一宗", fmt.wan(ci.max), `<span class="nw">${YEARS[0]} 年 ${fmt.wan(D.critical[YEARS[0]].max)}；</span><span class="nw">平均只是 ${fmt.wan(ci.avg)}</span>`, series.ciMax]
@@ -378,7 +378,7 @@
 
     opts = baseOpts();
     opts.plugins.legend.display = false;
-    opts.scales.y.ticks.callback = (v) => v / 1e4 + "萬";
+    opts.scales.y.ticks.callback = (v) => v / 1e4 + " 萬";
     opts.scales.x.title = { display: true, text: "年齡", color: C.muted };
     opts.plugins.tooltip.callbacks = { label: (ctx) => ` 住院人數：${fmt.num(ctx.parsed.y)}` };
     draw("hospAge", { type: "bar", data: { labels: D.hk.hospByAge2025.map((x) => x[0]), datasets: [barDs("住院人數", D.hk.hospByAge2025.map((x) => x[1]), c.color)] }, options: opts });
@@ -481,7 +481,7 @@
 
     opts = baseOpts();
     opts.scales.y.beginAtZero = true;
-    opts.scales.y.ticks.callback = (v) => v / 1e4 + "萬";
+    opts.scales.y.ticks.callback = (v) => v / 1e4 + " 萬";
     opts.plugins.tooltip.callbacks = { label: (ctx) => ` ${ctx.dataset.label}：${fmt.money(ctx.parsed.y)}` };
     draw(key + "-max", { type: "bar", data: { labels: YEARS, datasets: [
       barDs("最高一宗", YEARS.map((y) => D[key][y].max), c.soft, { order: 2, maxBarThickness: 40 }),
@@ -598,7 +598,7 @@
     const over = (from) => pct(sum(o.bands.slice(from)), o.n);
     $(key + "-amountStats").innerHTML = [
       [`${y} 平均`, fmt.wan(o.avg)],
-      [`${y} >$75萬`, fmt.p(over(3), 0)],
+      [`${y} >$75 萬`, fmt.p(over(3), 0)],
       [`${y} 最高一宗`, fmt.wan(o.max)]
     ].map((x) => `<div class="ms"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
   }
@@ -756,7 +756,7 @@
         entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
       }, { rootMargin: "-30% 0px -65% 0px" });
       document.querySelectorAll(".chapter").forEach((el) => io.observe(el));
-      const heroIo = new IntersectionObserver((entries) => { entries.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => { l.classList.remove("active"); l.removeAttribute("aria-current"); }); } }); }, { rootMargin: "0px 0px -60% 0px" });
+      const heroIo = new IntersectionObserver((entries) => { entries.forEach((e) => { if (e.isIntersecting) setActive("overview"); }); }, { rootMargin: "0px 0px -60% 0px" });
       heroIo.observe($("top"));
     }
   }

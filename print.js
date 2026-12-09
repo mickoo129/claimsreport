@@ -23,7 +23,7 @@
     yi: (n) => Number(n).toFixed(2).replace(/\.?0+$/, ""),
     num: (n) => Math.round(n).toLocaleString("en-US"),
     money: (n) => "$" + Math.round(n).toLocaleString("en-US"),
-    wan: (n) => n >= 1e8 ? "$" + f.yi(n / 1e8) + "億" : n >= 1e5 ? "$" + Math.round(n / 1e4).toLocaleString("en-US") + "萬" : n >= 1e4 ? "$" + (n / 1e4).toFixed(1).replace(/\.0$/, "") + "萬" : "$" + Math.round(n).toLocaleString("en-US"),
+    wan: (n) => n >= 1e8 ? "$" + f.yi(n / 1e8) + " 億" : n >= 1e5 ? "$" + Math.round(n / 1e4).toLocaleString("en-US") + " 萬" : n >= 1e4 ? "$" + (n / 1e4).toFixed(1).replace(/\.0$/, "") + " 萬" : "$" + Math.round(n).toLocaleString("en-US"),
     p: (n, d = 1) => Number(n).toFixed(d) + "%",
     chg: (a, b) => { const v = pct(a - b, b); const c = Math.abs(v) < 0.5 ? "flat" : v > 0 ? "up" : "down"; return `<span class="${c}">${v > 0 ? "+" : ""}${v.toFixed(0)}%</span>`; }
   };
@@ -74,7 +74,7 @@
       <p>年度理賠報告，按醫療、危疾、人壽、意外四類分開分析：哪類使用最多、男女有甚麼分別、哪個年齡最常索償，以及醫療費每年上升多少。</p>
       <div class="pnch"><b>每 ${((365 * 24 * 60) / s.cases).toFixed(1)} 分鐘</b><span>就有一宗理賠成功賠出 · 平均每日賠出 $${f.num((s.total * 1e8) / 365 / 1e4)}萬</span></div>
       <div class="kstats">${[
-        [null, "四類總賠償", `${s.total}億+`, `${Y0} 年 ${s0.total} 億 · +${growth(s.total, s0.total)}%`],
+        [null, "四類總賠償", `${s.total} 億+`, `${Y0} 年 ${s0.total} 億 · +${growth(s.total, s0.total)}%`],
         ["hospital", "醫療／住院", `${Math.round(s.hospital.cases / 365)} 宗／日`, `${f.num(s.hospital.cases)} 宗／年`],
         ["critical", "危疾", `${(ci.n / 365).toFixed(1)} 宗／日`, `${f.num(ci.n)} 宗／年`],
         ["death", "人壽／身故", `${(de.n / 365).toFixed(1)} 宗／日`, `${f.num(de.n)} 宗／年`],
@@ -324,7 +324,7 @@
   yearBars("hCases", YEARS.map((y) => D.summary[y].hospital.cases), H.color);
   o = opts(); o.scales.y.ticks.callback = (v) => "$" + v / 1000 + "k";
   mk("cSurgeon", { type: "line", data: { labels: I.surgeonMean.years.map(String), datasets: ["私家房", "半私家房", "標準房"].map((r, i) => lineDs(r, I.surgeonMean[r], ["#3072D4", "#D86F35", "#158E92"][i])) }, options: o });
-  o = opts(); o.plugins.legend.display = false; o.scales.y.ticks.callback = (v) => v / 1e4 + "萬";
+  o = opts(); o.plugins.legend.display = false; o.scales.y.ticks.callback = (v) => v / 1e4 + " 萬";
   mk("hAge", { type: "bar", data: { labels: D.hk.hospByAge2025.map((x) => x[0] + " 歲"), datasets: [barDs("住院人數", D.hk.hospByAge2025.map((x) => x[1]), H.color, { maxBarThickness: 40 })] }, options: o });
 
   yearBars("kAmt", YEARS.map((y) => D.summary[y].critical.amt), K.color);
@@ -339,7 +339,7 @@
   o = opts({ indexAxis: "y" }); o.scales.x.stacked = true; o.scales.y.stacked = true; o.scales.x.max = 100; o.scales.x.grid = { color: C.grid }; o.scales.x.ticks = { callback: (v) => v + "%", color: C.muted }; o.scales.y.grid = { display: false };
   mk("kAgeDis", { type: "bar", data: { labels: names, datasets: D.ageGroups.map((g, i) => ({ label: g, data: names.map((n) => abd[n][i]), backgroundColor: ramp[i], borderColor: "#fff", borderWidth: { right: 1.5 }, borderSkipped: false, maxBarThickness: 26 })).filter((d) => sum(d.data) > 0) }, options: o });
   const maxChart = (id, key, c) => {
-    const oo = opts(); oo.scales.y.beginAtZero = true; oo.scales.y.ticks.callback = (v) => v / 1e4 + "萬";
+    const oo = opts(); oo.scales.y.beginAtZero = true; oo.scales.y.ticks.callback = (v) => v / 1e4 + " 萬";
     mk(id, { type: "bar", data: { labels: YEARS, datasets: [barDs("最高一宗", YEARS.map((y) => D[key][y].max), c.soft, { order: 2 }), lineDs("平均每宗", YEARS.map((y) => D[key][y].avg), c.color, { type: "line", order: 1 })] }, options: oo });
   };
   maxChart("kMax", "critical", K);
